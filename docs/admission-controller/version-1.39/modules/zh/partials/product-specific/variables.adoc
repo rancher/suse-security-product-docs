@@ -27,3 +27,9 @@
 :hauler-manifest-bundle: hauler_manifest.sigstore.json
 :hauler-manifest-cert-identity: https://github.com/rancher/suse-security/.github/workflows/update-hauler-manifest.yml@refs/heads/main
 :hauler-manifest-oidc-issuer: https://token.actions.githubusercontent.com
+
+// Set :hauler-manifest-available: when the "Update Hauler manifest"
+// workflow has added the manifest and the bundle as attachments. Until
+// then, the Hauler page tells users to get the files from the SUSE
+// Customer Center (SCC).
+// :hauler-manifest-available:

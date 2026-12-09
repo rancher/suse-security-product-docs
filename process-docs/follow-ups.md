@@ -27,15 +27,16 @@ the upstream community repository. Remove an item when it is done.
   `--certificate-github-workflow-repository` and
   `--certificate-github-workflow-ref`, and add the values as attributes. Also
   state a minimum cosign version, after you test it with the real bundle.
-- **Hauler manifest attachments.** The links to the manifest and the bundle in
-  `airgap-hauler-download.adoc` stay broken until the first pull request of
-  the `Update Hauler manifest` workflow is merged. Merge in this order: the
-  first signed manifest pull request in `rancher/suse-security`, the copy
-  workflow of this repository and its first pull request, which adds the
-  attachments, and only then the docs pages that link the files. Until then, the English build logs
-  two `target of xref not found` errors. When a sync refreshes the language
-  placeholders, each language build logs the two errors, 14 in total. The
-  script `scripts/build-report.sh` then makes the sync pull requests drafts.
+- **Hauler manifest attachments.** The `admission-controller` product partial
+  `airgap-hauler-download.adoc` shows the download links only when
+  `:hauler-manifest-available:` is set. Until then, it tells users to open a
+  support case in the SUSE Customer Center (SCC). The attribute is not set,
+  because the `Update Hauler manifest` workflow cannot run: the GitHub App
+  secrets are not set. When the first pull request of the workflow adds the
+  attachments, set `:hauler-manifest-available:` in the `en` `variables.adoc`
+  of each version that has the attachments. Then copy the file to the
+  language modules. If the attribute is set and an attachment is missing, the
+  build logs two `target of xref not found` errors for each language.
 - **Hauler example image names.** The example image names are now in the text
   of the upstream page `pages/howtos/airgap/02-hauler.adoc`, section
   "Generate the tarball file". They show `policy-server` and kyverno, for

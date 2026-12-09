@@ -1,6 +1,12 @@
 To use the Hauler manifest, do these steps:
 
+ifdef::hauler-manifest-available[]
 . Download the manifest and its signature bundle from the links in the next section.
+endif::[]
+ifndef::hauler-manifest-available[]
+. Open a support case in the SUSE Customer Center (SCC) to get the
+  manifest and its signature bundle.
+endif::[]
 . Verify the manifest.
 . Sync all the resources that {admc-short-name} needs to a local Hauler store.
 . Export the store to a file.
@@ -13,10 +19,17 @@ To use the Hauler manifest, do these steps:
 [#_download_the_hauler_manifest]
 == Download the Hauler manifest
 
+ifdef::hauler-manifest-available[]
 Download the Hauler manifest,
 xref:en:attachment$product-specific/{hauler-manifest-file}[`{hauler-manifest-file}`].
 Also download the cosign signature bundle,
 xref:en:attachment$product-specific/{hauler-manifest-bundle}[`{hauler-manifest-bundle}`].
+endif::[]
+ifndef::hauler-manifest-available[]
+To get the Hauler manifest, `{hauler-manifest-file}`, and the cosign
+signature bundle, `{hauler-manifest-bundle}`, open a support case in the
+SCC.
+endif::[]
 The bundle holds the signing certificate and the entry in the Sigstore
 transparency log, a public record of each signature.
 
