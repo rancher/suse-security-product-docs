@@ -1,0 +1,7 @@
+// Product entries for the KubeStellar how-to in the Installation how-tos
+// section of nav.adoc. The product docs do not include the KubeStellar
+// Console how-to, so this file has no entries.
+//
+// nav.adoc includes only the lines between the tags.
+// tag::nav[]
+// end::nav[]
