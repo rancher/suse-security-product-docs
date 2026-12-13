@@ -123,7 +123,6 @@ endif::[]
 ** Collection d'applications Rancher
 *** xref:product-specific/howtos/application-collection/01-verify-images.adoc[Vérifier les images]
 ** xref:product-specific/howtos/rancher-backup-operator.adoc[Rancher Backup Operator]
-** xref:howtos/kubestellar-console.adoc[KubeStellar Console guided installation]
 ** Solutions de contournement
 *** xref:howtos/workarounds/policy-server-certificate-expiry.adoc[Rotation des certificats, versions ≥ v1.16]
 ** xref:howtos/contribution-guide/contribution-guide.adoc[]
