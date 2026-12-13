@@ -1,9 +1,9 @@
 include::partial$variables.adoc[]
-= Rancher Fleetを使用した{admc-name}の管理
+= Managing {admc-name} with Rancher Fleet
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-06-18
+:revdate: 2026-11-26
 :page-revdate: {revdate}
-:description: Rancher FleetとKubernetesカスタムリソース定義（CRD）を使用して、GitOpsアプローチを実装するために{admc-name} Helmチャートを管理します。
+:description: Manage {admc-name} Helm chart using Rancher Fleet and Kubernetes Custom Resource Definitions (CRDs) to implement a GitOps approach.
 :doc-persona: ["kubewarden-operator", "kubewarden-integrator"]
 :doc-topic: ["operator-manual", "rancher-fleet"]
 :doc-type: ["howto"]
@@ -12,57 +12,69 @@ include::partial$variables.adoc[]
 :sidebar_position: 130
 :current-version: {page-origin-branch}
 
-他のHelmチャートと同様に、link:https://fleet.rancher.io/[Rancher Fleet]を使用して{admc-name} Helmチャートを管理できます。
-Rancher FleetはKubernetes CRDを使用して、Kubernetesクラスターの管理にGitOpsアプローチを定義します。
-これはlink:https://fleet.rancher.io/concepts[Fleet Bundles]を定義することによって行われます。
+You can manage {admc-name} Helm chart,
+like other Helm charts, with {fleet-url}[Rancher Fleet].
+Rancher Fleet uses Kubernetes CRDs
+to define a GitOps approach to managing Kubernetes clusters.
+It does this by defining {fleet-concepts-url}[Fleet Bundles].
 
-== インストール中
+[#_installing]
+== Installing
 
-{admc-short-name}チャートは標準的なチャートであり、相互に依存しています。
+include::partial${build-type}-specific/rancher-fleet.adoc[tag=install]
 
-`kubewarden-crds` ← `kubewarden-controller` ← `kubewarden-defaults`
+== Removing
 
-詳細については、xref:/quick-start.adoc[クイックスタートドキュメント]をご覧ください。
+Removing the {admc-short-name} chart will leave around the user-managed custom
+resources and CRDs. See the xref:/quick-start.adoc[Quickstart docs] for more
+information.
 
-Rancher Fleetを使用すると、link:https://fleet.rancher.io/ref-fleet-yaml[`fleet.yaml`]ファイル内で`dependsOn`を使用してチャートの依存関係をコード化できます。
+{admc-short-name} uses a pre-delete helm hook job in its chart that deletes
+the controller, webhooks, resources that enable PolicyServers to process
+policies, default PolicyServer and recommended policies.
 
-チャートが準備できるまで、一時的なエラーが表示されることがあります。例：
+Uninstalling CRDs automatically isn't normally supported by any tooling, and
+Rancher Fleet is no exception.
 
-[subs="+attributes",console]
+To manually remove the CRDs and any remaining user-managed custom resources
+after removing the Fleet Bundle:
+
+* Remove the {admc-short-name} Bundle from your Fleet Git repository, or
+  delete it directly with `kubectl delete bundle`, and let Fleet reconcile the
+  removal of the Helm release from the target clusters.
+* Confirm the Helm release is uninstalled and the pre-delete hook completed,
+  by checking that the controller Deployment and webhooks are
+  gone from the targeted clusters.
+* Manually delete the remaining CRDs, which will also remove the user-managed
+  custom resources on each targeted cluster:
++
+[source,console,subs="+attributes"]
 ----
-ErrApplied(1) [Cluster fleet-local/local: dependent bundle(s) are not ready:
-[kubewarden-example-helm-kubewarden-controller]]
+kubectl delete crd policyservers.policies.kubewarden.io
+kubectl delete crd clusteradmissionpolicies.policies.kubewarden.io
+kubectl delete crd admissionpolicies.policies.kubewarden.io
+kubectl delete crd clusteradmissionpolicygroups.policies.kubewarden.io
+kubectl delete crd admissionpolicygroups.policies.kubewarden.io
 ----
-
-これらのエラーは問題を示すものではなく、チャートのデプロイメントが完了すると表示されなくなります。
-
-== 削除
-
-[CAUTION]
++
+If no other tool in the cluster uses the OpenReports CRDs, also delete the
+CRDs that the chart installs:
++
+[source,console,subs="+attributes"]
+----
+kubectl delete crd reports.openreports.io
+kubectl delete crd clusterreports.openreports.io
+----
++
+[NOTE]
 ====
 
-GitRepoを削除すると、すべての{admc-short-name}チャートが一度に削除されます。
-これは`kubewarden-crds`チャートが削除されることを意味します。
+Because Fleet's `GitRepo`/`Bundle` resources target multiple clusters, you
+need to repeat this manual CRD cleanup on every downstream cluster where the
+Bundle deployed {admc-short-name}.
 
-{admc-short-name}は`kubewarden-controller`チャート内でデフォルトのポリシーサーバーを削除するプレデリートHelmフックジョブを使用します。
-このプレデリートフックは、ポリシーサーバーを削除する前にポリシーのWebhookを解放するために必要です。
-これはすべてのポリシーエンジンに当てはまります。
-そうでない場合、クラスターにはもはや存在しないポリシーのWebhookがある可能性があり、すべてを拒否して失敗状態になることがあります。
-
-`kubewarden-crds` チャートと同時に `kubewarden-controller` チャートを削除すると、プレデリートフックジョブが失敗します。
-これは、削除が不完全であり、クラスターに「残骸」が残ることを意味します。
 ====
 
+== Example
 
-CRD の自動アンインストールは通常、どのツールでもサポートされておらず、Rancher Fleet も例外ではありません。
-
-正しい削除を行うには、まずクラスターから `kubewarden-defaults` のバンドルを削除してください。
-その変更を、Fleet設定を保持しているリポジトリにコミットし、適用されるまで待ちます。
-次に、同様に `kubewarden-controller` を削除し、最後に `kubewarden-crds` を削除します。
-
-別のオプションは、CRD のみの GitRepo と、残りの {admc-short-name} チャート用の GitRepo の 2 つを追加することです。
-これにより、最初に {admc-short-name} チャートを削除することができ、最後に {admc-short-name} CRD を削除することができます。
-
-== 例
-
-Fleet バンドル定義の例については、link:https://github.com/kubewarden/fleet-example[github.com/kubewarden/fleet-example] を参照してください。
+include::partial${build-type}-specific/rancher-fleet.adoc[tag=example]

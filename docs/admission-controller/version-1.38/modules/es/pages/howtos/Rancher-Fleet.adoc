@@ -1,68 +1,80 @@
 include::partial$variables.adoc[]
-= Gestionando {admc-name} con Rancher Fleet
+= Managing {admc-name} with Rancher Fleet
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-06-18
+:revdate: 2026-11-26
 :page-revdate: {revdate}
-:description: Gestiona los gráficos Helm de {admc-name} utilizando Rancher Fleet y las definiciones de recursos personalizadas (CRDs) de Kubernetes para implementar un enfoque GitOps.
+:description: Manage {admc-name} Helm chart using Rancher Fleet and Kubernetes Custom Resource Definitions (CRDs) to implement a GitOps approach.
 :doc-persona: ["kubewarden-operator", "kubewarden-integrator"]
 :doc-topic: ["operator-manual", "rancher-fleet"]
 :doc-type: ["howto"]
 :keywords: ["{admc-name}","kubernetes", "kubewarden", "rancher fleet"]
-:sidebar_label: Fleet con Rancher
+:sidebar_label: Rancher Fleet
 :sidebar_position: 130
 :current-version: {page-origin-branch}
 
-Puedes gestionar los gráficos Helm de {admc-name}, como otros gráficos Helm, con https://fleet.rancher.io/[Rancher Fleet].
-Rancher Fleet utiliza CRDs de Kubernetes para definir un enfoque GitOps para gestionar clústeres de Kubernetes.
-Esto se hace definiendo https://fleet.rancher.io/concepts[Fleet Bundles].
+You can manage {admc-name} Helm chart,
+like other Helm charts, with {fleet-url}[Rancher Fleet].
+Rancher Fleet uses Kubernetes CRDs
+to define a GitOps approach to managing Kubernetes clusters.
+It does this by defining {fleet-concepts-url}[Fleet Bundles].
 
-== Instalación
+[#_installing]
+== Installing
 
-Los gráficos de {admc-short-name} son gráficos estándar, dependen transitivamente unos de otros:
+include::partial${build-type}-specific/rancher-fleet.adoc[tag=install]
 
-`kubewarden-crds` ← `kubewarden-controller` ← `kubewarden-defaults`
+== Removing
 
-Consulta la xref:/quick-start.adoc[documentación de inicio rápido] para más información.
+Removing the {admc-short-name} chart will leave around the user-managed custom
+resources and CRDs. See the xref:/quick-start.adoc[Quickstart docs] for more
+information.
 
-Usando Rancher Fleet, puedes codificar las dependencias del gráfico utilizando `dependsOn` en el archivo https://fleet.rancher.io/ref-fleet-yaml[`fleet.yaml`].
+{admc-short-name} uses a pre-delete helm hook job in its chart that deletes
+the controller, webhooks, resources that enable PolicyServers to process
+policies, default PolicyServer and recommended policies.
 
-Puedes ver errores transitorios hasta que los gráficos estén listos, como:
+Uninstalling CRDs automatically isn't normally supported by any tooling, and
+Rancher Fleet is no exception.
 
-[subs="+attributes",console]
+To manually remove the CRDs and any remaining user-managed custom resources
+after removing the Fleet Bundle:
+
+* Remove the {admc-short-name} Bundle from your Fleet Git repository, or
+  delete it directly with `kubectl delete bundle`, and let Fleet reconcile the
+  removal of the Helm release from the target clusters.
+* Confirm the Helm release is uninstalled and the pre-delete hook completed,
+  by checking that the controller Deployment and webhooks are
+  gone from the targeted clusters.
+* Manually delete the remaining CRDs, which will also remove the user-managed
+  custom resources on each targeted cluster:
++
+[source,console,subs="+attributes"]
 ----
-ErrApplied(1) [Cluster fleet-local/local: dependent bundle(s) are not ready:
-[kubewarden-example-helm-kubewarden-controller]]
+kubectl delete crd policyservers.policies.kubewarden.io
+kubectl delete crd clusteradmissionpolicies.policies.kubewarden.io
+kubectl delete crd admissionpolicies.policies.kubewarden.io
+kubectl delete crd clusteradmissionpolicygroups.policies.kubewarden.io
+kubectl delete crd admissionpolicygroups.policies.kubewarden.io
 ----
-
-Estos errores no indican un problema, y una vez que los gráficos hayan finalizado su ampliación, ya no aparecen.
-
-== Eliminando
-
-[CAUTION]
++
+If no other tool in the cluster uses the OpenReports CRDs, also delete the
+CRDs that the chart installs:
++
+[source,console,subs="+attributes"]
+----
+kubectl delete crd reports.openreports.io
+kubectl delete crd clusterreports.openreports.io
+----
++
+[NOTE]
 ====
 
-Al eliminar el GitRepo, todos los 3 gráficos de {admc-short-name} se eliminan a la vez.
-Esto significa que el gráfico `kubewarden-crds` se elimina.
+Because Fleet's `GitRepo`/`Bundle` resources target multiple clusters, you
+need to repeat this manual CRD cleanup on every downstream cluster where the
+Bundle deployed {admc-short-name}.
 
-{admc-short-name} utiliza un trabajo de hook de Helm pre-delete en el gráfico `kubewarden-controller` que elimina el PolicyServer por defecto.
-Este gancho pre-eliminar es necesario para liberar los webhooks de las políticas antes de eliminar el PolicyServer.
-Esto es cierto para cualquier Motor de Políticas.
-Si no, el clúster puede tener webhooks para políticas que ya no existen, por lo que se rechaza todo y se queda en un estado fallido.
-
-Eliminar el GitRepo, y por lo tanto el gráfico `kubewarden-crds`, al mismo tiempo que el gráfico `kubewarden-controller`, hace que falle el trabajo del hook pre-delete.
-Significa que la eliminación está incompleta, dejando 'escombros' en el clúster.
 ====
 
+== Example
 
-Desinstalar CRDs automáticamente no es normalmente soportado por ninguna herramienta, y Rancher Fleet no es una excepción.
-
-Para realizar una eliminación correcta, asegúrate de primero eliminar el Bundle de `kubewarden-defaults` del clúster.
-Haz esto comprometiendo esos cambios en el repositorio que contiene la configuración de Fleet y luego espera hasta que se aplique.
-Luego elimina `kubewarden-controller` de la misma manera, y por último, elimina `kubewarden-crds`.
-
-Otra opción es añadir 2 GitRepos, uno solo para los CRDs, y otro para el resto de los gráficos {admc-short-name}.
-Esto te permite eliminar primero los gráficos {admc-short-name} y los CRDs {admc-short-name} al final.
-
-== Ejemplo
-
-Para un ejemplo de definiciones de Fleet Bundles, consulta https://github.com/kubewarden/fleet-example[github.com/kubewarden/fleet-example].
+include::partial${build-type}-specific/rancher-fleet.adoc[tag=example]

@@ -1,0 +1,100 @@
+// Product passages of howtos/Rancher-Fleet.adoc. The page includes
+// each passage with a tag.
+
+// tag::install[]
+The {admc-short-name} Helm chart and its container images are in the
+https://apps.rancher.io[SUSE Application Collection]. Fleet needs
+credentials to pull the chart. The target clusters need credentials to
+pull the container images. To get the credentials, refer to the
+https://docs.apps.rancher.io/get-started/authentication/[Application Collection authentication documentation].
+
+To install {admc-short-name} with Fleet, do these steps:
+
+. On each target cluster, create the `{admc-namespace}` namespace and an
+image pull secret. The cluster uses the secret to pull the
+{admc-short-name} container images.
++
+[source,console,subs="+attributes"]
+----
+kubectl create namespace {admc-namespace}
+
+kubectl create secret docker-registry application-collection \
+  --namespace {admc-namespace} \
+  --docker-server={default-oci-registry} \
+  --docker-username=<your-username> \
+  --docker-password=<your-token>
+----
+
+. On the Fleet management cluster, create a Secret with the Application
+Collection credentials, in the namespace of the `GitRepo`. Fleet uses the
+Secret to pull the Helm chart. This example uses the `fleet-local`
+namespace, which targets the local cluster. To target downstream
+clusters, use the `fleet-default` namespace.
++
+[source,console,subs="+attributes"]
+----
+kubectl create secret generic application-collection-helm \
+  --namespace fleet-local \
+  --from-literal=username=<your-username> \
+  --from-literal=password=<your-token>
+----
+
+. In your Git repository, add a `fleet.yaml` file in a directory, for
+example `admission-controller`. The file deploys the {admc-short-name}
+chart from the Application Collection.
++
+[source,yaml,subs="+attributes"]
+----
+defaultNamespace: {admc-namespace}
+helm:
+  releaseName: {admc-release}
+  chart: {admc-chart-location}
+  values:
+    global:
+      imagePullSecrets:
+        - application-collection
+----
++
+Add your chart values under `helm.values`. This example does not set
+`helm.version`. Set `helm.version` to the chart version that you tested.
+Then you control which chart version Fleet installs.
+
+. Create a `GitRepo` that monitors that directory. The `helmSecretName`
+field refers to the Secret with the Application Collection credentials.
+Fleet sends these credentials only to the Helm repositories that match
+`helmRepoURLRegex`.
++
+[source,console,subs="+attributes"]
+----
+kubectl apply -f - <<EOF
+apiVersion: fleet.cattle.io/v1alpha1
+kind: GitRepo
+metadata:
+  name: {admc-release}
+  namespace: fleet-local
+spec:
+  repo: <your-git-repository-url>
+  branch: main
+  paths:
+    - admission-controller
+  helmSecretName: application-collection-helm
+  helmRepoURLRegex: "^oci://{default-oci-registry}/"
+EOF
+----
+
+. Make sure that Fleet deployed the bundle:
++
+[source,console,subs="+attributes"]
+----
+kubectl get gitrepo -n fleet-local {admc-release}
+kubectl get pods -n {admc-namespace}
+----
+
+For more information about `GitRepo` resources and credentials, refer to the
+https://documentation.suse.com/cloudnative/continuous-delivery/latest/en/how-tos-for-users/gitrepo-add.html[Continuous Delivery documentation].
+// end::install[]
+
+// tag::example[]
+The xref:#_installing[Installing] section has a complete example of a
+`fleet.yaml` file and a `GitRepo` resource for the {admc-short-name} chart.
+// end::example[]
