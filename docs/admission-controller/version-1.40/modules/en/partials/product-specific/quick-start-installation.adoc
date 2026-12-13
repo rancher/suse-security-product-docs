@@ -33,7 +33,7 @@ authentication documentation] for how to obtain them.
 
 Then log in to the registry with Helm:
 
-[subs="+attributes",console]
+[source,console,subs="+attributes"]
 ----
 helm registry login dp.apps.rancher.io \
   --username <your-username> \
@@ -45,12 +45,12 @@ helm registry login dp.apps.rancher.io \
 First, create the namespace and an image pull secret so the cluster can
 authenticate when pulling component images:
 
-[subs="+attributes",console]
+[source,console,subs="+attributes"]
 ----
 kubectl create namespace {admc-namespace}
 ----
 
-[subs="+attributes",console]
+[source,console,subs="+attributes"]
 ----
 kubectl create secret docker-registry application-collection \
   -n {admc-namespace} \
@@ -79,7 +79,7 @@ installation xref:howtos/audit-scanner.adoc[documentation page].
   recommended policies to secure your cluster by enforcing well known best
   practices.
 
-[subs="+attributes",console]
+[source,console,subs="+attributes"]
 ----
 helm install {admc-release} \
   {admc-chart-location} \

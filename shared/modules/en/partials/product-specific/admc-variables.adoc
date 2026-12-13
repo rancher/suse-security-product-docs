@@ -2,3 +2,7 @@
 // Put values here that differ between builds and apply to all versions of
 // the component. Values for one version go in that version's
 // partials/product-specific/variables.adoc.
+
+// SUSE Rancher Prime: Continuous Delivery (Fleet) documentation links.
+:fleet-url: https://documentation.suse.com/cloudnative/continuous-delivery/latest/en/index.html
+:fleet-concepts-url: https://documentation.suse.com/cloudnative/continuous-delivery/latest/en/explanations/concepts.html
