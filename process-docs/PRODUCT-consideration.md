@@ -180,17 +180,19 @@ environment. A Hauler manifest lists all the artifacts of the admission
 controller and its policies. The private repository `rancher/suse-security`
 publishes the manifest as an OCI artifact in the Rancher Prime registry. Its
 workflow `publish-hauler-manifest.yml` pushes the artifact and signs it with
-keyless cosign on `main`. This repository does not copy a file. The docs show
-the commands that read the artifact from the registry.
+a keyless cosign signature. A person starts the workflow by hand on `main`. A
+keyless signature uses a short-lived certificate for the workflow and no stored
+key. This repository does not copy the manifest. The docs show the commands that
+read the artifact from the registry.
 
 The `variables.adoc` file of a component version must match the publish
-workflow:
+workflow and its version file:
 
 - `:hauler-manifest-cert-identity:` is the identity of the workflow
   `publish-hauler-manifest.yml` on `main`.
-- `:hauler-product-version:` is the content of the file
-  `hauler-manifest/product-version` in `rancher/suse-security`. The workflow
-  uses it as the tag of the artifact.
+- `:hauler-product-version:` and `:hauler-manifest-tag:` come from the
+  file `hauler-manifest/product-version` in `rancher/suse-security`. The
+  workflow uses it as the tag of the artifact.
 
 The other `:hauler-*:` attributes and `:prime-registry:` give the registry,
 the product name and the artifact address. See

@@ -20,14 +20,18 @@
 :release-tag: v1.39.0
 :chart-version: 6.2.0
 
-// The identity is the workflow in rancher/suse-security that signs the Hauler
-// manifest artifact.
+// Must match the identity of publish-hauler-manifest.yml in
+// rancher/suse-security. If that workflow moves or signs from another ref,
+// change this value.
 :hauler-manifest-cert-identity: https://github.com/rancher/suse-security/.github/workflows/publish-hauler-manifest.yml@refs/heads/main
 :hauler-manifest-oidc-issuer: https://token.actions.githubusercontent.com
 :prime-registry: registry.rancher.com
 :hauler-product-registry: {prime-registry}/rancher/suse-security
 :hauler-product-name: suse-security
 // The version is the content of the file hauler-manifest/product-version in
-// rancher/suse-security. The publish workflow uses it as the tag.
+// rancher/suse-security. The tag is the version with each + replaced by -.
+// Hauler does this in cmd/hauler/cli/store/sync.go, and cosign does not.
+// When the file changes, a person updates both values by hand.
 :hauler-product-version: 6.0.0-beta.1
+:hauler-manifest-tag: 6.0.0-beta.1
 :hauler-manifest-artifact: {hauler-product-registry}/hauler/{hauler-product-name}-manifest.yaml

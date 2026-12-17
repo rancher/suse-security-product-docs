@@ -1,6 +1,7 @@
 // The upstream requirements page includes only the items region. Keep only
 // list items in it.
 // tag::items[]
-. link:https://docs.hauler.dev/docs/intro[Hauler] v1.0.2 or later.
+. link:https://docs.hauler.dev/docs/intro[Hauler] v2.1.0 or later. Older
+  versions skip a policy that has an invalid signature, and do not fail.
 . link:https://docs.sigstore.dev/cosign/system_config/installation/[cosign] to verify the signature of the Hauler manifest.
 // end::items[]

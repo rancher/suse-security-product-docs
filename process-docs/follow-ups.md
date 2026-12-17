@@ -34,12 +34,27 @@ the upstream community repository. Remove an item when it is done.
   `oci://<REGISTRY>/hauler/admission-controller`. The product manifest stores
   the chart as `hauler/suse-security-admission-controller`. Fix it upstream,
   for example with an attribute for the chart name.
-- **OCI flow only in 1.40 `en`.** Only `admission-controller` 1.40 `en`
-  describes the OCI flow of the Hauler manifest. Version 1.39 and the
-  language modules of 1.40 still describe the file flow and the attachments.
-  They use the attributes that 1.40 `en` removed: `:hauler-manifest-file:`,
-  `:hauler-manifest-bundle:` and `:hauler-manifest-available:`. Copy the `en`
-  files to the language modules when they are translated again.
+- **OCI flow only in 1.40.** Only `admission-controller` 1.40 has the OCI
+  flow of the Hauler manifest. Version 1.40 has only the `en` module. Version
+  1.39, in all languages, keeps the file flow. Its own `variables.adoc` defines
+  `:hauler-manifest-file:`, `:hauler-manifest-bundle:` and
+  `:hauler-manifest-available:`. When 1.40 gets language modules, copy
+  `airgap-hauler-download.adoc` and `airgap-extra-requirements.adoc` from
+  `en` by hand. `scripts/sync.py copies` copies only the `variables.adoc`
+  files, and only to language modules that already have one.
+- **Hauler in 1.39.** The copy workflow is gone, so nothing adds the
+  attachments, and `:hauler-manifest-available:` in 1.39 can never be set. The
+  1.39 page always sends users to a support case in the SUSE Customer Center
+  (SCC). The comments in the 1.39 `variables.adoc` files, all languages, point
+  to the deleted `updatecli/values.d/hauler-manifest.yaml` and to the deleted
+  `Update Hauler manifest` workflow. Decide later if 1.39 gets the OCI flow.
+  Until then, do not change the 1.39 files.
+- **Hauler product version and tag.** `:hauler-product-version:`
+  (`6.0.0-beta.1`) and `:hauler-manifest-tag:` in the `admission-controller`
+  1.40 `variables.adoc` are set by hand from the file
+  `hauler-manifest/product-version` in `rancher/suse-security`. The project has
+  not chosen the final source of the product version (PR 133). Before a
+  release of the docs, make sure that the tag exists in the registry.
 - **Hauler example image names.** The example image names are now in the text
   of the upstream page `pages/howtos/airgap/02-hauler.adoc`, section
   "Generate the tarball file". They show `policy-server` and kyverno, for
