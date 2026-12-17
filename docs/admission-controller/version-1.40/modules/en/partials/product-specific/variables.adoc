@@ -20,16 +20,14 @@
 :release-tag: v1.39.0
 :chart-version: 6.2.0
 
-// The file names must match the destination file names in
-// updatecli/values.d/hauler-manifest.yaml. The identity is the workflow in
-// rancher/suse-security that signs the manifest.
-:hauler-manifest-file: hauler_manifest.yaml
-:hauler-manifest-bundle: hauler_manifest.sigstore.json
-:hauler-manifest-cert-identity: https://github.com/rancher/suse-security/.github/workflows/update-hauler-manifest.yml@refs/heads/main
+// The identity is the workflow in rancher/suse-security that signs the Hauler
+// manifest artifact.
+:hauler-manifest-cert-identity: https://github.com/rancher/suse-security/.github/workflows/publish-hauler-manifest.yml@refs/heads/main
 :hauler-manifest-oidc-issuer: https://token.actions.githubusercontent.com
-
-// Set :hauler-manifest-available: when the "Update Hauler manifest"
-// workflow has added the manifest and the bundle as attachments. Until
-// then, the Hauler page tells users to get the files from the SUSE
-// Customer Center (SCC).
-// :hauler-manifest-available:
+:prime-registry: registry.rancher.com
+:hauler-product-registry: {prime-registry}/rancher/suse-security
+:hauler-product-name: suse-security
+// The version is the content of the file hauler-manifest/product-version in
+// rancher/suse-security. The publish workflow uses it as the tag.
+:hauler-product-version: 6.0.0-beta.1
+:hauler-manifest-artifact: {hauler-product-registry}/hauler/{hauler-product-name}-manifest.yaml

@@ -20,23 +20,26 @@ the upstream community repository. Remove an item when it is done.
   `oci://dp.apps.rancher.io/charts/suse-security-network-enforcer`. No page
   uses it at the moment.
 - **Hauler manifest signing identity.** `:hauler-manifest-cert-identity:` in
-  the `admission-controller` 1.39 and 1.40 `variables.adoc` is an exact
-  identity. It is correct because the signing workflow in `rancher/suse-security` signs only
-  on `main`. If the workflow ever signs from tags or from a reusable
+  the `admission-controller` 1.40 `en` `variables.adoc` is an exact identity.
+  It is the workflow `publish-hauler-manifest.yml` in `rancher/suse-security`
+  on `main`. It is correct because only that workflow signs the manifest
+  artifact. If the workflow ever signs from tags or from a reusable
   workflow, change the identity. Use `--certificate-identity-regexp` with
   `--certificate-github-workflow-repository` and
-  `--certificate-github-workflow-ref`, and add the values as attributes. Also
-  state a minimum cosign version, after you test it with the real bundle.
-- **Hauler manifest attachments.** The `admission-controller` product partial
-  `airgap-hauler-download.adoc` shows the download links only when
-  `:hauler-manifest-available:` is set. Until then, it tells users to open a
-  support case in the SUSE Customer Center (SCC). The attribute is not set,
-  because the `Update Hauler manifest` workflow cannot run: the GitHub App
-  secrets are not set. When the first pull request of the workflow adds the
-  attachments, set `:hauler-manifest-available:` in the `en` `variables.adoc`
-  of each version that has the attachments. Then copy the file to the
-  language modules. If the attribute is set and an attachment is missing, the
-  build logs two `target of xref not found` errors for each language.
+  `--certificate-github-workflow-ref`, and add the values as attributes.
+  cosign v3.1.3 made the signature. Test older cosign versions before you
+  state a minimum version.
+- **Hauler chart name in the upstream page.** The upstream page
+  `pages/howtos/airgap/02-hauler.adoc` installs the chart from
+  `oci://<REGISTRY>/hauler/admission-controller`. The product manifest stores
+  the chart as `hauler/suse-security-admission-controller`. Fix it upstream,
+  for example with an attribute for the chart name.
+- **OCI flow only in 1.40 `en`.** Only `admission-controller` 1.40 `en`
+  describes the OCI flow of the Hauler manifest. Version 1.39 and the
+  language modules of 1.40 still describe the file flow and the attachments.
+  They use the attributes that 1.40 `en` removed: `:hauler-manifest-file:`,
+  `:hauler-manifest-bundle:` and `:hauler-manifest-available:`. Copy the `en`
+  files to the language modules when they are translated again.
 - **Hauler example image names.** The example image names are now in the text
   of the upstream page `pages/howtos/airgap/02-hauler.adoc`, section
   "Generate the tarball file". They show `policy-server` and kyverno, for
@@ -63,8 +66,8 @@ the upstream community repository. Remove an item when it is done.
   and `partials/product-specific/airgap-extra-requirements.adoc`, copies of
   the English files. Without them, the build fails. Run
   `scripts/sync.py copies`, so that the language variables get
-  `:hauler-manifest-*:`. The translated `01-requirements.adoc` pages do not
-  show the cosign item until they are translated again.
+  the `:hauler-*:` attributes. The translated `01-requirements.adoc` pages do
+  not show the cosign item until they are translated again.
 
 ## Content
 
@@ -150,9 +153,6 @@ the upstream community repository. Remove an item when it is done.
 - **Sync: schedule.** The `Sync with kubewarden/docs` workflow runs
   `scripts/sync.py` on demand and opens a sync pull request. Add a
   `schedule:` trigger when the on-demand runs work well.
-- **Hauler manifest: schedule.** The `Update Hauler manifest` workflow runs
-  on demand only. Its `schedule:` trigger is commented out. Enable it when
-  the on-demand runs work well.
 - **Sync: hardening.** [what-can-go-wrong.md](what-can-go-wrong.md) lists
   how the sync can fail or give a wrong result. It also lists the changes
   that make the sync safer.

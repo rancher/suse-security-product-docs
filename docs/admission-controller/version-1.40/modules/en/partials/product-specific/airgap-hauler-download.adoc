@@ -1,13 +1,9 @@
-To use the Hauler manifest, do these steps:
+To use the Hauler manifest, do these steps. Do the steps up to the export of
+the store on a machine with internet access.
 
-ifdef::hauler-manifest-available[]
-. Download the manifest and its signature bundle from the links in the next section.
-endif::[]
-ifndef::hauler-manifest-available[]
-. Open a support case in the SUSE Customer Center (SCC) to get the
-  manifest and its signature bundle.
-endif::[]
-. Verify the manifest.
+. Log in to the Rancher Prime registry and to the SUSE Application Collection
+  registry.
+. Verify the signature of the Hauler manifest in the Rancher Prime registry.
 . Sync all the resources that {admc-short-name} needs to a local Hauler store.
 . Export the store to a file.
 . Move the file into your air-gapped environment.
@@ -16,57 +12,29 @@ endif::[]
   installation uses this registry.
 . Install {admc-short-name} from the registry in your air-gapped environment.
 
-[#_download_the_hauler_manifest]
-== Download the Hauler manifest
+[#_log_in_to_the_registries]
+== Log in to the registries
 
-ifdef::hauler-manifest-available[]
-Download the Hauler manifest,
-xref:en:attachment$product-specific/{hauler-manifest-file}[`{hauler-manifest-file}`].
-Also download the cosign signature bundle,
-xref:en:attachment$product-specific/{hauler-manifest-bundle}[`{hauler-manifest-bundle}`].
-endif::[]
-ifndef::hauler-manifest-available[]
-To get the Hauler manifest, `{hauler-manifest-file}`, and the cosign
-signature bundle, `{hauler-manifest-bundle}`, open a support case in the
-SCC.
-endif::[]
-The bundle holds the signing certificate and the entry in the Sigstore
-transparency log, a public record of each signature.
+SUSE publishes the Hauler manifest as an OCI artifact in the Rancher Prime
+registry, `{prime-registry}`. An OCI artifact is a file that a container
+registry keeps in the same way as an image. The manifest lists these
+resources:
 
-[#_verify_the_hauler_manifest]
-== Verify the Hauler manifest
+* The {admc-short-name} Helm chart and its container images. They come from
+  the SUSE Application Collection registry, `{default-oci-registry}`.
+* The policies. Most of them come from `{prime-registry}`. Some community
+  policies come from `ghcr.io`, which is a public registry.
 
-Hauler verifies the artifacts in the manifest. It does not verify the manifest
-file itself. Before you sync the manifest, use cosign to verify that the file
-is intact and that SUSE signed it:
+Log in to the Rancher Prime registry with your Rancher Prime registry
+credentials:
 
 [source,shell,subs="+attributes"]
 ----
-cosign verify-blob \
-  --bundle {hauler-manifest-bundle} \
-  --certificate-identity "{hauler-manifest-cert-identity}" \
-  --certificate-oidc-issuer "{hauler-manifest-oidc-issuer}" \
-  {hauler-manifest-file}
+hauler login {prime-registry} --username <your-username> --password-stdin
 ----
 
-If the verification passes, the command prints this output:
-
-[source,text]
-----
-Verified OK
-----
-
-[IMPORTANT]
-====
-If the command fails, do not use the manifest file. Download both files again.
-If the command still fails, contact SUSE support.
-====
-
-For more information about the verification of signatures, see the
-https://docs.sigstore.dev/cosign/verifying/verify/[Sigstore documentation].
-
-[#_sync_the_hauler_manifest]
-== Sync the Hauler manifest
+The command reads the password from the standard input. Type the password,
+then press Ctrl+D. cosign uses the same login in the next section.
 
 Log in to the SUSE Application Collection registry, `{default-oci-registry}`,
 with your Application Collection credentials:
@@ -79,13 +47,56 @@ hauler login {default-oci-registry} --username <your-username> --password-stdin
 The command reads the access token from the standard input. Type the token,
 then press Ctrl+D.
 
-Sync the resources in the manifest to your Hauler store:
+[#_verify_the_hauler_manifest]
+== Verify the Hauler manifest
+
+Hauler verifies the artifacts in the manifest. It does not verify the
+signature of the manifest itself. Before you sync the manifest, use cosign to
+verify that SUSE signed it. The commands in this section and in the next
+section use the product version `{hauler-product-version}`.
 
 [source,shell,subs="+attributes"]
 ----
-hauler store sync --filename {hauler-manifest-file}
+cosign verify \
+  --certificate-identity "{hauler-manifest-cert-identity}" \
+  --certificate-oidc-issuer "{hauler-manifest-oidc-issuer}" \
+  {hauler-manifest-artifact}:{hauler-product-version}
 ----
 
-Hauler downloads all the resources in the manifest to the local store. The
-sync takes a few minutes. When the sync is complete, run `hauler store info`
-to see the synced resources.
+If the signature is valid, the command lists the checks that it did and
+prints the signature data as JSON.
+
+[IMPORTANT]
+====
+If the command fails, do not sync the manifest. Contact SUSE support.
+====
+
+[NOTE]
+====
+cosign v3.1.3 made the signature. SUSE did not test older versions of cosign.
+====
+
+The tag of the artifact is the product version. If the product version has a
+`+` character, Hauler replaces it with `-` when it builds the tag. cosign
+does not make this change. In the cosign command, write `-` in place of `+`.
+
+For more information about the verification of signatures, see the
+https://docs.sigstore.dev/cosign/verifying/verify/[Sigstore documentation].
+
+[#_sync_the_hauler_manifest]
+== Sync the Hauler manifest
+
+Sync the resources in the manifest to your Hauler store. You can write the
+product version with a `+` character in this command:
+
+[source,shell,subs="+attributes"]
+----
+hauler store sync --products {hauler-product-name}={hauler-product-version} \
+  --product-registry {hauler-product-registry}
+----
+
+Hauler downloads the manifest from
+`{hauler-manifest-artifact}:{hauler-product-version}`. Then it downloads all
+the resources in the manifest to the local store. The sync takes a few
+minutes. When the sync is complete, run `hauler store info` to see the synced
+resources.
