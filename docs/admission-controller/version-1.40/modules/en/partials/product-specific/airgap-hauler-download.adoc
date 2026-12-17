@@ -62,7 +62,7 @@ commands in this section and in the next section use the product version
 cosign verify \
   --certificate-identity "{hauler-manifest-cert-identity}" \
   --certificate-oidc-issuer "{hauler-manifest-oidc-issuer}" \
-  {hauler-manifest-artifact}:{hauler-manifest-tag}
+  {hauler-manifest-artifact}:{hauler-product-version}
 ----
 
 If the signature is valid, the command lists the checks that it did and
@@ -103,8 +103,8 @@ Hauler prints two warnings about the default product registry. You can ignore
 them, because the command sets the registry.
 
 Hauler downloads the manifest from
-`{hauler-manifest-artifact}:{hauler-manifest-tag}`. Then it downloads all the
-resources in the manifest to the local store. The sync takes a few minutes.
+`{hauler-manifest-artifact}:{hauler-product-version}`. Then it downloads all
+the resources in the manifest to the local store. The sync takes a few minutes.
 
 SUSE can publish a new manifest under the same tag. Hauler downloads the
 manifest by tag. For this reason, the tag can point to a new manifest between
@@ -117,9 +117,9 @@ hauler store info --digests
 ----
 
 In the output, find the row for
-`{hauler-manifest-artifact}:{hauler-manifest-tag}`. Make sure that its digest
-is the same as the `docker-manifest-digest` value that you wrote down. If the
-digests are different, delete the store directory. The `store-path` line at
-the end of the output shows its path. Then run the `cosign verify` command in
-xref:#_verify_the_hauler_manifest[Verify the Hauler manifest] again, and sync
-again.
+`{hauler-manifest-artifact}:{hauler-product-version}`. Make sure that its
+digest is the same as the `docker-manifest-digest` value that you wrote down.
+If the digests are different, delete the store directory. The `store-path`
+line at the end of the output shows its path. Then run the `cosign verify`
+command in xref:#_verify_the_hauler_manifest[Verify the Hauler manifest] again,
+and sync again.

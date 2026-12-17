@@ -190,9 +190,8 @@ workflow and its version file:
 
 - `:hauler-manifest-cert-identity:` is the identity of the workflow
   `publish-hauler-manifest.yml` on `main`.
-- `:hauler-product-version:` and `:hauler-manifest-tag:` come from the
-  file `hauler-manifest/product-version` in `rancher/suse-security`. The
-  workflow makes the tag from it, with each `+` replaced by `-`.
+- `:hauler-product-version:` is the release tag of the artifact. The
+  workflow `update-hauler-version.yml` sets it.
 
 The other `:hauler-*:` attributes and `:prime-registry:` give the registry,
 the product name and the artifact address. See

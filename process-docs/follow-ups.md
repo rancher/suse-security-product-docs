@@ -59,12 +59,6 @@ the upstream community repository. Remove an item when it is done.
   to the deleted `updatecli/values.d/hauler-manifest.yaml` and to the deleted
   `Update Hauler manifest` workflow. Decide later if 1.39 gets the OCI flow.
   Until then, do not change the 1.39 files.
-- **Hauler product version and tag.** `:hauler-product-version:`
-  (`6.0.0-beta.1`) and `:hauler-manifest-tag:` in the `admission-controller`
-  1.40 `variables.adoc` are set by hand from the file
-  `hauler-manifest/product-version` in `rancher/suse-security`. The project has
-  not chosen the final source of the product version (PR 133). Before a
-  release of the docs, make sure that the tag exists in the registry.
 - **Hauler example image names.** The example image names are now in the text
   of the upstream page `pages/howtos/airgap/02-hauler.adoc`, section
   "Generate the tarball file". They show `policy-server` and kyverno, for

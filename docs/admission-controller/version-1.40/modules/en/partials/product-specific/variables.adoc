@@ -28,11 +28,7 @@
 :prime-registry: registry.rancher.com
 :hauler-product-registry: {prime-registry}/rancher/suse-security
 :hauler-product-name: suse-security
-// The version is the content of the file hauler-manifest/product-version in
-// rancher/suse-security. The tag is the version with each + replaced by -.
-// Hauler does this (hauler-dev/hauler, cmd/hauler/cli/store/sync.go). cosign
-// does not.
-// When the file changes, a person updates both values by hand.
-:hauler-product-version: 6.0.0-beta.1
-:hauler-manifest-tag: 6.0.0-beta.1
+// The workflow .github/workflows/update-hauler-version.yml sets this value to
+// the newest release tag of the artifact. Do not change it by hand.
+:hauler-product-version: 1.2.0
 :hauler-manifest-artifact: {hauler-product-registry}/hauler/{hauler-product-name}-manifest.yaml
