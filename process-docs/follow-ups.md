@@ -65,8 +65,9 @@ the upstream community repository. Remove an item when it is done.
   run, `:hauler-product-version:` stays `1.2.0`.
 - **Hauler version commit footer.** The footer `Signed-off-by: updatecli-bot`
   in `updatecli/values.d/ci.yaml` does not match the GitHub App that makes the
-  commit with `commitusingapi`. If a DCO check is turned on for this
-  repository, check it on the first pull request of the workflow.
+  commit with `commitusingapi`. If this repository turns on a DCO
+  (Developer Certificate of Origin) check, make sure that the first pull
+  request of the workflow passes it.
 - **Hauler example image names.** The example image names are now in the text
   of the upstream page `pages/howtos/airgap/02-hauler.adoc`, section
   "Generate the tarball file". They show `policy-server` and kyverno, for

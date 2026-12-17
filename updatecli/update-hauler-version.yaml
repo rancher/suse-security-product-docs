@@ -4,8 +4,9 @@ name: "Update the Hauler manifest version"
 # ID keeps the branch the same if someone renames the pipeline.
 pipelineid: "update-hauler-version"
 
-# This is the Updatecli version that the tests used. It is also the default
-# version of updatecli-action v3.10.0.
+# Updatecli skips this pipeline if its version is older than this. The tests
+# used this version. It is also the default version of updatecli-action
+# v3.10.0.
 version: v0.123.0
 
 # {{ if .scm }}

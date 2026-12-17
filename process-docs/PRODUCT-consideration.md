@@ -186,7 +186,7 @@ for the workflow and no stored key. A person starts the workflow by hand on
 commands that read the artifact from the registry.
 
 The `variables.adoc` file of a component version must match the publish
-workflow and its version file:
+workflow and the artifact that it pushes:
 
 - `:hauler-manifest-cert-identity:` is the identity of the workflow
   `publish-hauler-manifest.yml` on `main`.
@@ -200,7 +200,7 @@ version of the component.
 
 The workflow `.github/workflows/update-hauler-version.yml` keeps
 `:hauler-product-version:` current. It runs every day at 05:00 UTC, and only
-from `main`. It uses Updatecli with the files in `updatecli/`. Updatecli
+from `main`. It runs Updatecli with the files in `updatecli/`. Updatecli
 reads the tags of the artifact in the Rancher Prime registry. It keeps only
 stable `X.Y.Z` tags. It drops build tags such as `1.2.0-24.1`, prereleases
 such as `6.0.0-rc.2`, and signature tags such as `sha256-<hex>.sig`.
@@ -208,15 +208,16 @@ such as `6.0.0-rc.2`, and signature tags such as `sha256-<hex>.sig`.
 Updatecli changes `:hauler-product-version:` in the `variables.adoc` of the
 dev version only. The dev version is the one `version-*` directory of the
 component whose `antora.yml` has the key `prerelease:`. If the number of such
-directories is not 1, the job stops and writes nothing. If the value is
-already the newest tag, the job opens no pull request. Otherwise it opens a
+directories is not 1, Updatecli stops and writes nothing. If the value is
+already the newest tag, Updatecli opens no pull request. Otherwise it opens a
 pull request from the fixed branch `updatecli_main_update-hauler-version`,
-with the labels `documentation` and `dependencies`. A later run updates the
-same pull request. A person merges it.
+with the labels `documentation` and `dependencies`. When the workflow runs
+again, Updatecli updates the same pull request. A person merges it.
 
 To start the workflow by hand, run `gh workflow run update-hauler-version.yml`.
-To run it on your computer, log in to the registry and run Updatecli from the
-root of the repository:
+To run Updatecli on your computer, work in the root of the repository. You
+need Updatecli v0.123.0 or later, and a registry account that can read
+`rancher/suse-security/hauler/`. Log in to the registry and run Updatecli:
 
 ```sh
 docker login registry.rancher.com
@@ -228,7 +229,8 @@ updatecli apply \
 Without `updatecli/values.d/ci.yaml`, Updatecli changes only the local
 checkout. It makes no call to GitHub and opens no pull request.
 
-The workflow needs this Vault setup. EIO makes it.
+The workflow needs this Vault setup. The EIO team, which runs the Vault
+service, makes it.
 
 - A Vault role `suse-security-product-docs` in the JWT auth mount `rancher`.
   The role is bound to `refs/heads/main`.
@@ -236,14 +238,15 @@ The workflow needs this Vault setup. EIO makes it.
   `rancher/suse-security/hauler/`, at
   `secret/data/github/repo/rancher/suse-security-product-docs/rancher-prime-registry/credentials`
   with the keys `username` and `password`.
-- A GitHub App installation token for this repository, with Contents and
-  Pull requests write, at
+- A GitHub App installation token for this repository, with write permission
+  for Contents and for Pull requests, at
   `github/token/rancher--suse-security-product-docs--pull_requests--write`
   with the key `token`. This path is bound to `refs/heads/main` too.
 
 Until the publish workflow of `rancher/suse-security` pushes release tags,
-the registry has no `X.Y.Z` tag. The run then fails with
-`filtering tags: no version found` and opens no pull request.
+the registry has no `X.Y.Z` tag. Updatecli then stops with the error
+`filtering tags: no version found`, so the workflow fails and opens no pull
+request.
 
 ### Why copy and sync
 
