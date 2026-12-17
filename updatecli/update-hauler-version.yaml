@@ -1,5 +1,13 @@
 name: "Update the Hauler manifest version"
 
+# The ID sets the name of the working branch of the pull request. A fixed
+# ID keeps the branch the same if someone renames the pipeline.
+pipelineid: "update-hauler-version"
+
+# This is the Updatecli version that the tests used. It is also the default
+# version of updatecli-action v3.10.0.
+version: v0.123.0
+
 # {{ if .scm }}
 scms:
   default:
@@ -56,8 +64,9 @@ sources:
     spec:
       image: "{{ .artifact }}"
       # Only X.Y.Z tags count. The range ">=0.0.0" has no prerelease part, so
-      # it drops 6.0.0-rc.2 and build tags such as 1.2.0-24.1. `strict` drops
-      # 1.4, v1.5.0, and 2, which Updatecli would read as 1.4.0 and so on.
+      # it drops 6.0.0-rc.2 and build tags such as 1.2.0-24.1. Without
+      # `strict`, Updatecli reads 1.4, v1.5.0, and 2 as 1.4.0, 1.5.0, and
+      # 2.0.0. `strict` drops them.
       # Tags such as sha256-<hex>.sig are not semver, so Updatecli skips them.
       versionfilter:
         kind: semver
@@ -66,7 +75,7 @@ sources:
 
 targets:
   version:
-    name: "Update the Hauler manifest version in {{ .variables }}"
+    name: "Update the Hauler manifest version"
     kind: file
     # {{ if .scm }}
     scmid: default

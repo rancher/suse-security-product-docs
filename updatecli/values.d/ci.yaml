@@ -11,5 +11,5 @@ scm:
 pr:
   title: "Update the Hauler manifest version"
   labels:
-    - "kind/chore"
-    - "area/documentation"
+    - "documentation"
+    - "dependencies"
