@@ -59,6 +59,14 @@ the upstream community repository. Remove an item when it is done.
   to the deleted `updatecli/values.d/hauler-manifest.yaml` and to the deleted
   `Update Hauler manifest` workflow. Decide later if 1.39 gets the OCI flow.
   Until then, do not change the 1.39 files.
+- **Hauler release tags.** The publish workflow of `rancher/suse-security`
+  must push the release tags (`X.Y.Z`) of the manifest artifact before the
+  workflow `update-hauler-version.yml` can work. Until the first successful
+  run, `:hauler-product-version:` stays `1.2.0`.
+- **Hauler version commit footer.** The footer `Signed-off-by: updatecli-bot`
+  in `updatecli/values.d/ci.yaml` does not match the GitHub App that makes the
+  commit with `commitusingapi`. If a DCO check is turned on for this
+  repository, check it on the first pull request of the workflow.
 - **Hauler example image names.** The example image names are now in the text
   of the upstream page `pages/howtos/airgap/02-hauler.adoc`, section
   "Generate the tarball file". They show `policy-server` and kyverno, for

@@ -1,0 +1,90 @@
+---
+name: "Update Hauler manifest version"
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * *"
+
+concurrency:
+  group: update-hauler-version
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  update:
+    # Skip a manual run from another branch. After the Vault setup in
+    # process-docs/PRODUCT-consideration.md, that run cannot read the token
+    # from Vault. This condition is not a security control.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # needed for Vault login
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Updatecli
+        uses: updatecli/updatecli-action@93ae2608256484ef8598e902aa675bbc9e278e4e # v3.10.0
+
+      # The Vault role is the name of the repository. The event of a schedule
+      # trigger has no repository object, so the name comes from
+      # GITHUB_REPOSITORY.
+      - name: Get the Vault role
+        id: vault-role
+        run: echo "role=${GITHUB_REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
+
+      # The job does not use the EIO action rancher-eio/read-vault-secrets,
+      # because that action does not work in a scheduled run.
+      # exportEnv: false keeps the secrets out of the environment of the
+      # later steps. But the login step writes the registry credential to
+      # ~/.docker/config.json, and Updatecli must read that file. Updatecli
+      # and the code that it runs can read the registry credential, so it
+      # must be a read-only credential.
+      - name: Read the Vault secrets
+        id: vault
+        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
+        with:
+          method: jwt
+          url: https://vault.rancher.engineering
+          path: ${{ github.repository_owner }}
+          role: ${{ steps.vault-role.outputs.role }}
+          exportEnv: false
+          secrets: |
+            secret/data/github/repo/${{ github.repository }}/rancher-prime-registry/credentials username | PRIME_REGISTRY_USERNAME ;
+            secret/data/github/repo/${{ github.repository }}/rancher-prime-registry/credentials password | PRIME_REGISTRY_PASSWORD ;
+            github/token/rancher--suse-security-product-docs--pull_requests--write token | UPDATECLI_TOKEN
+
+      # The dockerimage sources in Updatecli read ~/.docker/config.json.
+      - name: Log in to the Rancher Prime registry
+        uses: docker/login-action@650006c6eb7dba73a995cc03b0b2d7f5ca915bee # v4.2.0
+        with:
+          registry: registry.rancher.com
+          username: ${{ steps.vault.outputs.PRIME_REGISTRY_USERNAME }}
+          password: ${{ steps.vault.outputs.PRIME_REGISTRY_PASSWORD }}
+
+      # A pull request that GITHUB_TOKEN opens does not start pull_request
+      # workflows. The Vault token is a GitHub App installation token, so it
+      # has no such limit. Vault makes it for this repository only, and it
+      # expires after 1 hour. But the job has `id-token: write`, so code in
+      # the Updatecli step can get an OIDC token and ask Vault for a new
+      # token. Only the bindings of the Vault role limit which runs can do
+      # this.
+      - name: Update the version and open the pull request
+        env:
+          UPDATECLI_GITHUB_TOKEN: ${{ steps.vault.outputs.UPDATECLI_TOKEN }}
+          # With a token, Updatecli sends the user name "oauth2" to Git by
+          # default. GitHub documents the user "x-access-token" for an App
+          # installation token, and Updatecli uses it in App mode. See
+          # pkg/plugins/scms/github/token/token.go in Updatecli.
+          UPDATECLI_GITHUB_USERNAME: x-access-token
+        run: >-
+          updatecli apply
+          --config updatecli/update-hauler-version.yaml
+          --values updatecli/values.d/hauler-version.yaml
+          --values updatecli/values.d/ci.yaml
