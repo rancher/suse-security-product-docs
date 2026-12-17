@@ -175,77 +175,18 @@ or give a wrong result, and how you find out.
 
 ### Hauler manifest
 
-Hauler is a tool that moves images, charts and other files into an air-gapped
-environment. A Hauler manifest lists all the artifacts of the admission
-controller and its policies. The private repository `rancher/suse-security`
-publishes the manifest as an OCI artifact in the Rancher Prime registry. Its
-workflow `publish-hauler-manifest.yml` pushes the artifact and signs it with a
-keyless cosign signature. A keyless signature uses a short-lived certificate
-for the workflow and no stored key. A person starts the workflow by hand on
-`main`. This repository does not copy the manifest. The docs show the
-commands that read the artifact from the registry.
+A Hauler manifest lists the artifacts that a customer copies into an
+air-gapped environment: the admission controller chart, its images, and its
+policies. The private repository `rancher/suse-security` publishes the
+manifest as a signed OCI artifact in the Rancher Prime registry. This
+repository does not copy the manifest. The docs show the commands that verify
+and sync the artifact from the registry.
 
-The `variables.adoc` file of a component version must match the publish
-workflow and the artifact that it pushes:
-
-- `:hauler-manifest-cert-identity:` is the identity of the workflow
-  `publish-hauler-manifest.yml` on `main`.
-- `:hauler-product-version:` is the release tag of the artifact. The
-  workflow `update-hauler-version.yml` sets it.
-
-The other `:hauler-*:` attributes and `:prime-registry:` give the registry,
-the product name and the artifact address. See
-`modules/en/partials/product-specific/airgap-hauler-download.adoc` in the dev
-version of the component.
-
-The workflow `.github/workflows/update-hauler-version.yml` keeps
-`:hauler-product-version:` current. It runs every day at 05:00 UTC, and only
-from `main`. It runs Updatecli with the files in `updatecli/`. Updatecli
-reads the tags of the artifact in the Rancher Prime registry. It keeps only
-stable `X.Y.Z` tags. It drops build tags such as `1.2.0-24.1`, prereleases
-such as `6.0.0-rc.2`, and signature tags such as `sha256-<hex>.sig`.
-
-Updatecli changes `:hauler-product-version:` in the `variables.adoc` of the
-dev version only. The dev version is the one `version-*` directory of the
-component whose `antora.yml` has the key `prerelease:`. If the number of such
-directories is not 1, Updatecli stops and writes nothing. If the value is
-already the newest tag, Updatecli opens no pull request. Otherwise it opens a
-pull request from the fixed branch `updatecli_main_update-hauler-version`,
-with the labels `documentation` and `dependencies`. When the workflow runs
-again, Updatecli updates the same pull request. A person merges it.
-
-To start the workflow by hand, run `gh workflow run update-hauler-version.yml`.
-To run Updatecli on your computer, work in the root of the repository. You
-need Updatecli v0.123.0 or later, and a registry account that can read
-`rancher/suse-security/hauler/`. Log in to the registry and run Updatecli:
-
-```sh
-docker login registry.rancher.com
-updatecli apply \
-  --config updatecli/update-hauler-version.yaml \
-  --values updatecli/values.d/hauler-version.yaml
-```
-
-Without `updatecli/values.d/ci.yaml`, Updatecli changes only the local
-checkout. It makes no call to GitHub and opens no pull request.
-
-The workflow needs this Vault setup. The EIO team, which runs the Vault
-service, makes it.
-
-- A Vault role `suse-security-product-docs` in the JWT auth mount `rancher`.
-  The role is bound to `refs/heads/main`.
-- A read-only credential for `registry.rancher.com` that can read
-  `rancher/suse-security/hauler/`, at
-  `secret/data/github/repo/rancher/suse-security-product-docs/rancher-prime-registry/credentials`
-  with the keys `username` and `password`.
-- A GitHub App installation token for this repository, with write permission
-  for Contents and for Pull requests, at
-  `github/token/rancher--suse-security-product-docs--pull_requests--write`
-  with the key `token`. This path is bound to `refs/heads/main` too.
-
-Until the publish workflow of `rancher/suse-security` pushes release tags,
-the registry has no `X.Y.Z` tag. Updatecli then stops with the error
-`filtering tags: no version found`, so the workflow fails and opens no pull
+The tag of the artifact is the release of the chart, for example `1.2.0`. The
+docs show this tag in `:hauler-product-version:`. The workflow
+`update-hauler-version.yml` reads the tags of the artifact every day. When
+the registry has a newer release tag, the workflow opens a pull request that
+changes the value in the dev version of the docs. A person merges the pull
 request.
 
 ### Why copy and sync

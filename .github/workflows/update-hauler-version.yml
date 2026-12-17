@@ -14,9 +14,9 @@ permissions: {}
 
 jobs:
   update:
-    # Skip a manual run from another branch. After the Vault setup in
-    # process-docs/PRODUCT-consideration.md, that run cannot read the token
-    # from Vault. This condition is not a security control.
+    # Skip a manual run from another branch. The Vault role accepts only runs
+    # on main, so that run cannot read the secrets. This condition is not a
+    # security control.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -68,13 +68,6 @@ jobs:
           username: ${{ steps.vault.outputs.PRIME_REGISTRY_USERNAME }}
           password: ${{ steps.vault.outputs.PRIME_REGISTRY_PASSWORD }}
 
-      # A pull request that GITHUB_TOKEN opens does not start pull_request
-      # workflows. The Vault token is a GitHub App installation token, so it
-      # has no such limit. Vault makes it for this repository only, and it
-      # expires after 1 hour. But the job has `id-token: write`, so code in
-      # the Updatecli step can get an OIDC token and ask Vault for a new
-      # token. Only the bindings of the Vault role limit which runs can do
-      # this.
       - name: Update the version and open the pull request
         env:
           UPDATECLI_GITHUB_TOKEN: ${{ steps.vault.outputs.UPDATECLI_TOKEN }}
