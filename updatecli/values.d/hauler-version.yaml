@@ -1,0 +1,6 @@
+---
+# The docs path is docs/<component>/version-<dev>/<variables>.
+# The dev version is the one version whose antora.yml has the key prerelease.
+artifact: registry.rancher.com/rancher/suse-security/hauler/suse-security-manifest.yaml
+component: admission-controller
+variables: modules/en/partials/product-specific/variables.adoc

@@ -1,0 +1,15 @@
+---
+# This file turns on the CI mode. Only the workflow
+# update-hauler-version.yml uses it. Updatecli then commits to a branch of
+# the GitHub repository, and opens a pull request. Without this file,
+# Updatecli changes the local checkout and makes no GitHub call.
+scm:
+  owner: rancher
+  repository: suse-security-product-docs
+  branch: main
+  footer: "Signed-off-by: updatecli-bot <updatecli-bot@users.noreply.github.com>"
+pr:
+  title: "Update the Hauler manifest version"
+  labels:
+    - "kind/chore"
+    - "area/documentation"
