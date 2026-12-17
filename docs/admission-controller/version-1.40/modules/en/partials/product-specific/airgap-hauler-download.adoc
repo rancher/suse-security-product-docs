@@ -3,7 +3,8 @@ internet access.
 
 . Log in to the Rancher Prime registry and to the SUSE Application Collection
   registry.
-. Verify the signature of the Hauler manifest in the Rancher Prime registry.
+. Make sure that the Hauler manifest in the Rancher Prime registry has a valid
+  signature.
 . Sync all the resources that {admc-short-name} needs to a local Hauler store.
 . Export the store to a file.
 . Move the file into your air-gapped environment.
@@ -86,6 +87,10 @@ https://docs.sigstore.dev/cosign/verifying/verify/[Sigstore documentation].
 [#_sync_the_hauler_manifest]
 == Sync the Hauler manifest
 
+Go to a new, empty directory. Hauler makes its store in the directory `store`
+in the current directory. A later step can delete the store, and an empty
+directory has nothing else to lose.
+
 Sync the resources in the manifest to your Hauler store:
 
 [source,shell,subs="+attributes"]
@@ -114,5 +119,7 @@ hauler store info --digests
 In the output, find the row for
 `{hauler-manifest-artifact}:{hauler-manifest-tag}`. Make sure that its digest
 is the same as the `docker-manifest-digest` value that you wrote down. If the
-digests are different, delete the store. Then start again from the verify
-step with a new store.
+digests are different, delete the store directory. The `store-path` line at
+the end of the output shows its path. Then run the `cosign verify` command in
+xref:#_verify_the_hauler_manifest[Verify the Hauler manifest] again, and sync
+again.

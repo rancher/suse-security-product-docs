@@ -27,21 +27,31 @@ the upstream community repository. Remove an item when it is done.
   workflow, change the identity. Use `--certificate-identity-regexp` with
   `--certificate-github-workflow-repository` and
   `--certificate-github-workflow-ref`, and add the values as attributes.
-  cosign v3.1.3 made the signature. Test older cosign versions before you
+  The workflow signs with cosign v3.1.3. Test older cosign versions before you
   state a minimum version.
 - **Hauler chart name in the upstream page.** The upstream page
   `pages/howtos/airgap/02-hauler.adoc` installs the chart from
   `oci://<REGISTRY>/hauler/admission-controller`. The product manifest stores
   the chart as `hauler/suse-security-admission-controller`. Fix it upstream,
   for example with an attribute for the chart name.
-- **OCI flow only in 1.40.** Only `admission-controller` 1.40 has the OCI
-  flow of the Hauler manifest. Version 1.40 has only the `en` module. Version
-  1.39, in all languages, keeps the file flow. Its own `variables.adoc` defines
-  `:hauler-manifest-file:`, `:hauler-manifest-bundle:` and
-  `:hauler-manifest-available:`. When 1.40 gets language modules, copy
-  `airgap-hauler-download.adoc` and `airgap-extra-requirements.adoc` from
-  `en` by hand. `scripts/sync.py copies` copies only the `variables.adoc`
-  files, and only to language modules that already have one.
+- **Hauler partials in the language modules.** Only `admission-controller`
+  1.40 has the OCI flow of the Hauler manifest, and it has only the `en`
+  module. Version 1.39, in all languages, keeps the file flow. Its own
+  `variables.adoc` defines `:hauler-manifest-file:`,
+  `:hauler-manifest-bundle:` and `:hauler-manifest-available:`.
+  `scripts/sync.py` copies only the `en` product-specific files to a new
+  component version (`new_versions`). It does not make language modules. The
+  command `scripts/sync.py copies` copies only the `variables.adoc` files, and
+  only to language modules that already have one. When a language module gets
+  the new upstream pages `02-hauler.adoc` and `01-requirements.adoc`, copy
+  `partials/product-specific/airgap-hauler-download.adoc` and
+  `partials/product-specific/airgap-extra-requirements.adoc` by hand from
+  `en` to each language module. The placeholders of a new version need them,
+  and so do the refreshed placeholders of an older version. Without the
+  partials, the build fails. Then run `scripts/sync.py copies`, so that the language
+  variables get the `:hauler-*:` attributes. The translated
+  `01-requirements.adoc` pages do not show the cosign item until they are
+  translated again.
 - **Hauler in 1.39.** The copy workflow is gone, so nothing adds the
   attachments, and `:hauler-manifest-available:` in 1.39 can never be set. The
   1.39 page always sends users to a support case in the SUSE Customer Center
@@ -67,22 +77,6 @@ the upstream community repository. Remove an item when it is done.
   `kubewarden-policy-server` (see `{default-policy-server-image}`). This is a
   real error in a step that users follow, not only an example. Fix it
   upstream, for example with an attribute for the image name.
-- **Hauler partials in new versions.** `scripts/sync.py` copies only the `en`
-  product-specific files to a new component version (`new_versions`). The
-  language placeholders `02-hauler.adoc` and `01-requirements.adoc` of the
-  next version need
-  `partials/product-specific/airgap-hauler-download.adoc` and
-  `partials/product-specific/airgap-extra-requirements.adoc` in each language
-  module. Without them, the build fails.
-- **Air gap pages in the language modules.** The language modules are not
-  changed yet. When a sync refreshes the language placeholders
-  `02-hauler.adoc` and `01-requirements.adoc` to the new upstream pages, each
-  language module needs `partials/product-specific/airgap-hauler-download.adoc`
-  and `partials/product-specific/airgap-extra-requirements.adoc`, copies of
-  the English files. Without them, the build fails. Run
-  `scripts/sync.py copies`, so that the language variables get
-  the `:hauler-*:` attributes. The translated `01-requirements.adoc` pages do
-  not show the cosign item until they are translated again.
 
 ## Content
 

@@ -179,11 +179,11 @@ Hauler is a tool that moves images, charts and other files into an air-gapped
 environment. A Hauler manifest lists all the artifacts of the admission
 controller and its policies. The private repository `rancher/suse-security`
 publishes the manifest as an OCI artifact in the Rancher Prime registry. Its
-workflow `publish-hauler-manifest.yml` pushes the artifact and signs it with
-a keyless cosign signature. A person starts the workflow by hand on `main`. A
-keyless signature uses a short-lived certificate for the workflow and no stored
-key. This repository does not copy the manifest. The docs show the commands that
-read the artifact from the registry.
+workflow `publish-hauler-manifest.yml` pushes the artifact and signs it with a
+keyless cosign signature. A keyless signature uses a short-lived certificate
+for the workflow and no stored key. A person starts the workflow by hand on
+`main`. This repository does not copy the manifest. The docs show the
+commands that read the artifact from the registry.
 
 The `variables.adoc` file of a component version must match the publish
 workflow and its version file:
@@ -192,7 +192,7 @@ workflow and its version file:
   `publish-hauler-manifest.yml` on `main`.
 - `:hauler-product-version:` and `:hauler-manifest-tag:` come from the
   file `hauler-manifest/product-version` in `rancher/suse-security`. The
-  workflow uses it as the tag of the artifact.
+  workflow makes the tag from it, with each `+` replaced by `-`.
 
 The other `:hauler-*:` attributes and `:prime-registry:` give the registry,
 the product name and the artifact address. See

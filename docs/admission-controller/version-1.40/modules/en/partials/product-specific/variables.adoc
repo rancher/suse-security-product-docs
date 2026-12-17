@@ -30,7 +30,8 @@
 :hauler-product-name: suse-security
 // The version is the content of the file hauler-manifest/product-version in
 // rancher/suse-security. The tag is the version with each + replaced by -.
-// Hauler does this in cmd/hauler/cli/store/sync.go, and cosign does not.
+// Hauler does this (hauler-dev/hauler, cmd/hauler/cli/store/sync.go). cosign
+// does not.
 // When the file changes, a person updates both values by hand.
 :hauler-product-version: 6.0.0-beta.1
 :hauler-manifest-tag: 6.0.0-beta.1
