@@ -173,94 +173,24 @@ branch and no pull request.
 [what-can-go-wrong.md](what-can-go-wrong.md) describes how the sync can fail
 or give a wrong result, and how you find out.
 
-### Hauler manifest copy
+### Hauler manifest
 
-Hauler is a tool that moves images, charts and other files into an air-gapped
-environment. A Hauler manifest lists all the artifacts of the admission
-controller and its policies. A cosign bundle holds the signature of the
-manifest and the signing certificate. The documentation links the manifest and
-its bundle. The two files come from the private repository
-`rancher/suse-security`, branch `main`. The upstream repository cannot read a
-private repository, so the copy runs here and not in `kubewarden/docs`.
+A Hauler manifest lists the artifacts that a customer copies into an
+air-gapped environment: the admission controller chart, its images, and its
+policies. The private repository `rancher/suse-security` publishes the
+manifest as a signed OCI artifact in the Rancher Prime registry. This
+repository does not copy the manifest. The docs show the commands that verify
+and sync the artifact from the registry.
 
-The source repository signs the manifest. Its workflow
-`.github/workflows/update-hauler-manifest.yml` signs
-`hauler-manifest/hauler_manifest.yaml` with keyless cosign on `main` and writes
-the bundle `hauler-manifest/hauler_manifest.sigstore.json`. The workflow
-opens a pull request with one commit that holds both files. A pull request
-check in that repository makes sure that the signature is valid before the
-merge. This repository copies the pair and does not sign anything.
+The artifact has two tags. The build tag is the version of the chart in SUSE
+Application Collection, for example `1.3.0-25.1`, and it never changes. The
+plain tag has only the `X.Y.Z` part, for example `1.3.0`. It moves to the
+newest build of that version.
 
-The `Update Hauler manifest` workflow,
-`.github/workflows/update-hauler-manifest.yml`, does the copy. It uses
-Updatecli, like the reference documentation copy in `kubewarden/docs`.
-
-1. You start the workflow from the Actions tab or with
-   `gh workflow run update-hauler-manifest.yml`. It runs only on the `main`
-   branch. The schedule, every Monday and Wednesday at 00:00 UTC, is in the
-   file but commented out.
-2. Updatecli reads `hauler-manifest/hauler_manifest.yaml` and
-   `hauler-manifest/hauler_manifest.sigstore.json` from
-   `rancher/suse-security`.
-3. Updatecli writes both files to a working branch and opens one pull request.
-   If the files did not change, Updatecli opens no pull request.
-
-The pages link the files with `xref:en:attachment$product-specific/...`. The
-files exist in the `en` module only, in the `attachments/product-specific/`
-directory of a component version. The language modules link to them, so the
-`en:` module coordinate is required in the xref.
-
-To set up the workflow, do these steps:
-
-1. Create a GitHub App with the permissions Contents (read and write) and
-   Pull requests (read and write).
-2. Install the App on `rancher/suse-security` and on
-   `rancher/suse-security-product-docs`.
-3. Add the secrets `APP_ID`, `APP_PRIVATE_KEY` and `APP_INSTALLATION_ID` to
-   this repository.
-
-The workflow gives the secrets to Updatecli in the variables
-`UPDATECLI_GITHUB_APP_CLIENT_ID`, `UPDATECLI_GITHUB_APP_PRIVATE_KEY` and
-`UPDATECLI_GITHUB_APP_INSTALLATION_ID`. Updatecli creates the installation
-token itself. The token can read `rancher/suse-security` and write to this
-repository, because the App is installed on both repositories in the same
-organization. One installation ID covers both. The manifest
-`updatecli/update-hauler-manifest.yaml` sets no `token` for the scms. The
-Updatecli variables take precedence over any credential in the manifest.
-
-All the other configuration is in `updatecli/values.d/hauler-manifest.yaml`:
-the source branch and file paths, the destination component, subpath and file
-names, and the pull request title and labels. If the files move in
-`rancher/suse-security`, change the source paths in that file. The destination
-file names must match the `:hauler-manifest-*:` attributes in the
-`variables.adoc` file of the component version.
-
-The job finds the dev version of the component at each run. The dev version
-is the one directory `docs/<component>/version-*/` whose `antora.yml` has the
-`prerelease:` key. The job fails if it does not find exactly one such
-directory. The job does not write to a released version, so that version
-keeps its last copy. When a new version opens, `scripts/sync.py` copies the
-product-specific layer of the version before it, attachments included. The new
-dev version starts with that copy.
-
-Merge in this order:
-
-1. The first signed manifest in `rancher/suse-security`. Run the signing
-   workflow there, then merge its pull request.
-2. The pull request in this repository that adds the copy workflow. Run the
-   workflow, then merge its first pull request. It adds the two files as
-   attachments.
-3. The docs pages that link the files.
-
-Until the files exist, the English build logs two `target of xref not found`
-errors. When a sync refreshes the language placeholders, each language build
-also logs the two errors, 14 in total. The script `scripts/build-report.sh`
-then makes the sync pull requests drafts.
-
-Before you merge a pull request of the workflow, run the `cosign verify-blob`
-command on the two files. The command is in
-`modules/en/partials/product-specific/airgap-hauler-download.adoc`, in the dev
-version of the component.
+The docs show the plain tag in `:hauler-product-version:`. The workflow
+`update-hauler-version.yml` reads the tags every day. When the registry has a
+newer plain tag, the workflow opens a pull request. The pull request changes the
+value in the dev version of the docs. A person merges the pull request.
 
 ### Why copy and sync
 

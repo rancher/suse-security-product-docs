@@ -19,24 +19,6 @@ the upstream community repository. Remove an item when it is done.
 - **Network Enforcer chart.** `{network-enforcer-helm-chart}` is a guess,
   `oci://dp.apps.rancher.io/charts/suse-security-network-enforcer`. No page
   uses it at the moment.
-- **Hauler manifest signing identity.** `:hauler-manifest-cert-identity:` in
-  the `admission-controller` 1.39 and 1.40 `variables.adoc` is an exact
-  identity. It is correct because the signing workflow in `rancher/suse-security` signs only
-  on `main`. If the workflow ever signs from tags or from a reusable
-  workflow, change the identity. Use `--certificate-identity-regexp` with
-  `--certificate-github-workflow-repository` and
-  `--certificate-github-workflow-ref`, and add the values as attributes. Also
-  state a minimum cosign version, after you test it with the real bundle.
-- **Hauler manifest attachments.** The `admission-controller` product partial
-  `airgap-hauler-download.adoc` shows the download links only when
-  `:hauler-manifest-available:` is set. Until then, it tells users to open a
-  support case in the SUSE Customer Center (SCC). The attribute is not set,
-  because the `Update Hauler manifest` workflow cannot run: the GitHub App
-  secrets are not set. When the first pull request of the workflow adds the
-  attachments, set `:hauler-manifest-available:` in the `en` `variables.adoc`
-  of each version that has the attachments. Then copy the file to the
-  language modules. If the attribute is set and an attachment is missing, the
-  build logs two `target of xref not found` errors for each language.
 - **Hauler example image names.** The example image names are now in the text
   of the upstream page `pages/howtos/airgap/02-hauler.adoc`, section
   "Generate the tarball file". They show `policy-server` and kyverno, for
@@ -49,22 +31,6 @@ the upstream community repository. Remove an item when it is done.
   `kubewarden-policy-server` (see `{default-policy-server-image}`). This is a
   real error in a step that users follow, not only an example. Fix it
   upstream, for example with an attribute for the image name.
-- **Hauler partials in new versions.** `scripts/sync.py` copies only the `en`
-  product-specific files to a new component version (`new_versions`). The
-  language placeholders `02-hauler.adoc` and `01-requirements.adoc` of the
-  next version need
-  `partials/product-specific/airgap-hauler-download.adoc` and
-  `partials/product-specific/airgap-extra-requirements.adoc` in each language
-  module. Without them, the build fails.
-- **Air gap pages in the language modules.** The language modules are not
-  changed yet. When a sync refreshes the language placeholders
-  `02-hauler.adoc` and `01-requirements.adoc` to the new upstream pages, each
-  language module needs `partials/product-specific/airgap-hauler-download.adoc`
-  and `partials/product-specific/airgap-extra-requirements.adoc`, copies of
-  the English files. Without them, the build fails. Run
-  `scripts/sync.py copies`, so that the language variables get
-  `:hauler-manifest-*:`. The translated `01-requirements.adoc` pages do not
-  show the cosign item until they are translated again.
 
 ## Content
 
@@ -150,9 +116,6 @@ the upstream community repository. Remove an item when it is done.
 - **Sync: schedule.** The `Sync with kubewarden/docs` workflow runs
   `scripts/sync.py` on demand and opens a sync pull request. Add a
   `schedule:` trigger when the on-demand runs work well.
-- **Hauler manifest: schedule.** The `Update Hauler manifest` workflow runs
-  on demand only. Its `schedule:` trigger is commented out. Enable it when
-  the on-demand runs work well.
 - **Sync: hardening.** [what-can-go-wrong.md](what-can-go-wrong.md) lists
   how the sync can fail or give a wrong result. It also lists the changes
   that make the sync safer.
