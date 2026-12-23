@@ -38,7 +38,7 @@ product:
 releases:
   - version: '6.0.0'
     components:
-      admission-controller: '1.39'
+      admission-controller: '1.40'
       sbom-scanner: '0.13'
-      runtime-enforcer: '0.10'
-      network-enforcer: '0.4'
+      runtime-enforcer: '0.12'
+      network-enforcer: '0.5'
